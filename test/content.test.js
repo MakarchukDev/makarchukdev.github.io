@@ -161,6 +161,8 @@ test("коментарі вмикаються самі, коли giscus вста
   const config = { comments: true, repo: "a/b" };
   assert.equal(await findComments(config, reply({ error: "giscus is not installed on this repository" })), null);
   assert.equal(await findComments({ ...config, comments: false }), null);
+  const offline = async () => { throw new Error("немає мережі"); };
+  assert.equal((await findComments({ ...config, comments: { repoId: "R", category: "General", categoryId: "1" } }, offline))["category-id"], "1");
   assert.deepEqual(await findComments(config, reply({ repositoryId: "R", categories: [{ id: "1", name: "General" }, { id: "2", name: "Announcements" }] })),
     { repo: "a/b", "repo-id": "R", category: "Announcements", "category-id": "2" });
 });
