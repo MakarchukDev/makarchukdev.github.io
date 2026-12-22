@@ -263,8 +263,6 @@ footer a, #consent { color:var(--dim); }
   footer a, #consent { min-height:2.75rem; }
 }
 
-.talk { margin-top:2.5rem; min-height:12rem; }
-.talk h2 { margin-bottom:1rem; font-size:1.5rem; }
 .badge { padding:0 .6rem; color:#fff; background:#9a6700; border-radius:99px; }
 
 /* Сторінка 404 */

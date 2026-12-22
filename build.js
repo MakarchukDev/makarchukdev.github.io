@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import config from "./site.config.js";
 import { analyticsSettings } from "./lib/analytics.js";
 import { createCards } from "./lib/card.js";
-import { findComments } from "./lib/comments.js";
 import { loadFolder } from "./lib/content.js";
 import { createImages } from "./lib/images.js";
 import { templates } from "./lib/templates.js";
@@ -37,7 +36,7 @@ const homeCard = card({ slug: "home", title: config.title, file: "README.md" });
 const css = readFileSync("assets/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "");
 const js = readFileSync("assets/app.js", "utf8") + readFileSync("assets/analytics.js", "utf8") + readFileSync("assets/404.js", "utf8");
 const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
-const html = templates({ config, url, version, pages, analytics, homeCard, comments: await findComments(config) });
+const html = templates({ config, url, version, pages, analytics, homeCard });
 
 const tags = new Map();
 for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? []), p]);

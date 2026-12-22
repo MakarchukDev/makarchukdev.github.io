@@ -19,10 +19,6 @@ export default {
   // Запрошення під кожною статтею. Порожня адреса = не показувати
   contact: { text: "Є питання до статті?", button: "Написати в Telegram", url: "https://t.me/MakarchukDevBot" },
 
-  // Коментарі під статтями через GitHub Discussions (giscus). Вимкнути: comments: false
-  // Для іншого репозиторію поставте comments: true, і збірка сама знайде його номери
-  comments: { repoId: "R_kgDOWdIHAg", category: "Announcements", categoryId: "DIC_kwDOWdIHAs4DOFsV" },
-
   // Аналітика й реклама. Вставте номер, і сервіс запрацює. Порожнє поле нічого не завантажує.
   // Де взяти кожен номер, написано в GUIDE.md.
   analytics: {
