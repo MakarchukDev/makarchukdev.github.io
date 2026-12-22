@@ -207,8 +207,24 @@ function visitSource() {
   try { sessionStorage.source = found; } catch { /* приватний режим */ }
   return found;
 }
+let fresh = 1; // нова вкладка = новий візит
+try { fresh = sessionStorage.source ? 0 : 1; } catch { /* приватний режим */ }
 const source = visitSource();
 for (const a of $$("a[data-bot]")) a.href += `_${source}`;
+
+/* ---------- Власна статистика: сторінка, місце, джерело. Без cookie і даних про людину ---------- */
+const { stats, page: pageId } = document.body.dataset;
+const count = new URLSearchParams(location.search).get("count");
+if (count) save("count", count === "off" ? "off" : "on"); // ?count=off: власник не рахує себе
+if (stats && !(() => { try { return localStorage.count === "off"; } catch { return false; } })()) {
+  const send = (data) => navigator.sendBeacon?.(stats, JSON.stringify({ p: pageId, s: source, ...data }));
+  send({ k: "view", v: fresh });
+  document.addEventListener("click", ({ target }) => {
+    const bot = target.closest("a[data-bot]");
+    if (bot) send({ k: "click", l: (new URL(bot.href).searchParams.get("start") ?? "").split("_")[1] ?? "" });
+    else if (target.closest(".copy")) send({ k: "copy" });
+  });
+}
 
 /* ---------- Меню на телефоні ---------- */
 const burger = $("#burger");

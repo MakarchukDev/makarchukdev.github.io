@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 import config from "./site.config.js";
-import { analyticsSettings } from "./lib/analytics.js";
+import { analyticsSettings, statsUrl } from "./lib/analytics.js";
 import { createCards } from "./lib/card.js";
 import { loadFolder } from "./lib/content.js";
 import { createImages } from "./lib/images.js";
@@ -13,6 +13,7 @@ import { siteUrl, slugify } from "./lib/util.js";
 const OUT = "dist";
 const url = siteUrl(config);
 const analytics = analyticsSettings(config.analytics);
+const stats = statsUrl(process.env.STATS_URL ?? config.stats);
 const base = new URL(url).pathname;
 rmSync(OUT, { recursive: true, force: true });
 const options = { base, tags: Object.keys(config.tags), images: createImages({ folder: "posts", out: OUT, base }), drafts: process.env.DRAFTS === "1" };
@@ -26,8 +27,12 @@ const write = (path, text) => {
 
 const posts = await loadFolder("posts", options);
 // Сторінка про приватність потрібна, лише коли ввімкнено якийсь сервіс
-const pages = (await loadFolder("pages", options)).filter((p) => analytics || p.slug !== "privacy");
-for (const p of pages) p.html = p.html.replace("<p>{{services}}</p>", () => `<ul>${analytics.services.map((s) => `<li>${s}</li>`).join("")}</ul>`);
+const pages = (await loadFolder("pages", options)).filter((p) => analytics || stats || p.slug !== "privacy");
+for (const p of pages) {
+  // <!-- if stats --> … <!-- end --> лишається, лише коли це ввімкнено
+  p.html = p.html.replace(/<!-- if (\w+) -->([\s\S]*?)<!-- end -->/g, (_, name, text) => ({ stats, cookies: analytics })[name] ? text : "")
+    .replace("<p>{{services}}</p>", () => `<ul>${analytics.services.map((s) => `<li>${s}</li>`).join("")}</ul>`);
+}
 
 // Для соцмереж. Статті: своє фото або картинка із заголовком. Головна, сторінки й теги: social.png
 const card = createCards({ out: OUT, base, name: config.name });
@@ -47,7 +52,7 @@ const homeCard = social ?? card({ slug: "home", title: config.title, file: "READ
 const css = readFileSync("assets/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "");
 const js = readFileSync("assets/app.js", "utf8") + readFileSync("assets/analytics.js", "utf8") + readFileSync("assets/404.js", "utf8");
 const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
-const html = templates({ config, url, version, pages, analytics, homeCard });
+const html = templates({ config, url, version, pages, analytics, stats, homeCard });
 
 const tags = new Map();
 for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? []), p]);
