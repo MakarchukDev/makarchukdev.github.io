@@ -43,8 +43,6 @@ button { cursor:pointer; }
 .octicon { flex:none; fill:currentColor; vertical-align:-.15em; }
 #burger, .octicon-moon, [data-theme=dark] .octicon-sun, #burger .octicon-x { display:none; }
 [data-theme=dark] .octicon-moon { display:block; }
-.play, [data-motion=off] .pause { display:none; }
-[data-motion=off] .play { display:block; }
 
 /* Скільки статті прочитано */
 .progress { position:absolute; left:0; right:0; bottom:-2px; height:3px; background:#fd8c73; transform-origin:0 0; scale:0 1; }
@@ -290,7 +288,7 @@ footer a, #consent { color:var(--dim); }
 .lost-keys button { min-height:2.25rem; padding:0 .8rem; font:.8125rem var(--mono); background:var(--subtle); border:1px solid var(--line); border-radius:6px; }
 .lost-keys button:hover { background:var(--bar); }
 @media (prefers-reduced-motion:no-preference) {
-  :root:not([data-motion=off]) .lost-graph [data-l] { animation:commit .35s calc(var(--x) * 35ms) backwards; }
+  .lost-graph [data-l] { animation:commit .35s calc(var(--x) * 35ms) backwards; }
   @keyframes commit { from { background:var(--l0); scale:.4; } }
 }
 @media (max-width:900px) { .lost-body { grid-template-columns:minmax(0,1fr); gap:2.25rem; } }

@@ -3,8 +3,8 @@ const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const save = (k, v) => { try { localStorage[k] = v; } catch { /* приватний режим */ } };
 
-let motion = html.classList.contains("typing");
-html.dataset.motion = motion ? "on" : "off";
+// Вимкнено, якщо в системі людини вибрано менше анімації
+const motion = html.classList.contains("typing");
 
 /* ---------- Друкарська машинка ----------
    Весь текст уже на сторінці. Невидимою робиться лише частина після курсора,
@@ -115,48 +115,25 @@ if (demo) {
   tabs.forEach((t, i) => { t.onclick = () => playDemo(i); });
 }
 
-/* ---------- Заголовок сторінки та код у статтях ---------- */
-const title = $("[data-type]");
-const codes = $$(".text .shiki code, .offer .shiki code");
+/* ---------- Заголовок сторінки та код на першому екрані послуг. Код у статтях не друкується ---------- */
 if (motion) {
+  const title = $("[data-type]"), code = $(".offer .shiki code");
   if (title) { const t = typist(title); t.type(pace(t, 40, 1600)); }
-  const seen = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      seen.unobserve(e.target);
-      if (motion) e.target.typist.type(pace(e.target.typist, 22, 3500));
-    }
-  }, { rootMargin: "0px 0px -15% 0px" });
-  for (const c of codes) {
-    c.typist = typist(c);
-    if (c.textContent) { c.typist.hide(); seen.observe(c); }
-  }
+  if (code) { const t = typist(code); t.type(pace(t, 22, 3500)); }
 }
 playDemo();
 html.classList.remove("typing");
 addEventListener("beforeprint", () => typists.forEach((t) => t.stop()));
 
 /* ---------- Кнопки ---------- */
-const themeBtn = $("#theme"), motionBtn = $("#motion");
-const sync = () => {
-  themeBtn.setAttribute("aria-pressed", html.dataset.theme === "dark");
-  motionBtn.setAttribute("aria-pressed", motion);
-  html.dataset.motion = motion ? "on" : "off";
-};
+const themeBtn = $("#theme");
+const sync = () => themeBtn.setAttribute("aria-pressed", html.dataset.theme === "dark");
 themeBtn.onclick = () => {
   // Спершу зберігаємо: перехід виконує swap пізніше, а не одразу
   const theme = html.dataset.theme === "dark" ? "light" : "dark";
   const swap = () => { html.dataset.theme = theme; sync(); };
   save("theme", theme);
   if (motion && document.startViewTransition) document.startViewTransition(swap); else swap();
-};
-motionBtn.hidden = !veil;
-motionBtn.onclick = () => {
-  motion = !motion;
-  save("motion", motion ? "on" : "off");
-  sync();
-  typists.forEach((t) => t.stop());
-  playDemo();
 };
 sync();
 
