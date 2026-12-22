@@ -252,7 +252,6 @@ footer a, #consent { color:var(--dim); }
   .page header { padding-bottom:1.1rem; }
   .crumbs { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .text { padding-top:1.5rem; }
-  .text .window { margin-inline:-1rem; border-inline:0; border-radius:0; }
   .copy { min-width:2.75rem; min-height:2.75rem; justify-content:center; margin-right:.25rem; }
   .copy span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   .anchor { display:none; }
