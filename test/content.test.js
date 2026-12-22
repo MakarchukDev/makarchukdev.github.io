@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { analyticsSettings, verificationTags } from "../lib/analytics.js";
 import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
 import sharp from "sharp";
 import { createImages } from "../lib/images.js";
@@ -102,4 +103,18 @@ test("мітки для Telegram-бота", () => {
   for (const url of ["https://t.me/person", "https://t.me/MyBot?start=own"]) assert.equal(tagBotLinks(link(url), "a", "text"), link(url));
   const mark = tagBotLinks(link("https://t.me/MyBot"), "very-long-".repeat(9), "footer").match(/start=([\w-]+)"/)[1];
   assert.ok(`${mark}_${"s".repeat(16)}`.length <= 64);
+});
+
+test("номери аналітики перевіряються", () => {
+  assert.equal(analyticsSettings({ gtm: "", ga4: " ", consent: true }), null);
+  assert.deepEqual(analyticsSettings({ ga4: " G-ABC123 ", consent: false }), { client: { ga4: "G-ABC123", consent: false }, services: ["Google Analytics"] });
+  for (const bad of [{ ga4: "UA-1" }, { gtm: "</script>" }, { metaPixel: "pixel" }, { googleAds: "AW-1/label" }, { googleAdsLabel: "abc" }]) {
+    assert.throws(() => analyticsSettings(bad), /site\.config\.js/);
+  }
+});
+
+test("коди підтвердження: сам код або весь тег", () => {
+  const want = '<meta name="google-site-verification" content="abc">';
+  assert.equal(verificationTags({ google: "abc", bing: "" }), want);
+  assert.equal(verificationTags({ google: want }), want);
 });

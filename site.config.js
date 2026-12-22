@@ -22,8 +22,27 @@ export default {
   // Картинка для соцмереж, якщо у статті немає своєї
   image: "https://avatars.githubusercontent.com/u/190340497?v=4",
 
-  // Код підтвердження з Google Search Console
-  googleVerification: "",
+  // Аналітика й реклама. Вставте номер, і сервіс запрацює. Порожнє поле нічого не завантажує.
+  // Де взяти кожен номер, написано в GUIDE.md.
+  analytics: {
+    gtm: "",             // Google Tag Manager:  GTM-ABC1234
+    ga4: "",             // Google Analytics 4:  G-ABC123DEF4
+    googleAds: "",       // Google Ads:          AW-123456789
+    googleAdsLabel: "",  // мітка конверсії Ads: те, що після «/» в AW-123456789/AbC-D_efG
+    metaPixel: "",       // Facebook, Instagram: 123456789012345
+    tiktok: "",          // TikTok Pixel:        C4ABCDEFGHIJ1234567
+    clarity: "",         // Microsoft Clarity:   abcd1234ef
+
+    // Питати згоду на cookie. Для реклами на Європу вимикати не можна
+    consent: true
+  },
+
+  // Підтвердження сайту. Можна вставити код або весь тег <meta>
+  verification: {
+    google: "",    // Google Search Console
+    bing: "",      // Bing Webmaster Tools
+    facebook: ""   // Meta Business: підтвердження домену
+  },
 
   // Теги, які блог сам знаходить у тексті, та їхні кольори
   tags: {

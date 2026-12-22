@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import config from "./site.config.js";
+import { analyticsSettings } from "./lib/analytics.js";
 import { loadFolder } from "./lib/content.js";
 import { createImages } from "./lib/images.js";
 import { templates } from "./lib/templates.js";
@@ -9,6 +10,7 @@ import { siteUrl, slugify } from "./lib/util.js";
 
 const OUT = "dist";
 const url = siteUrl(config);
+const analytics = analyticsSettings(config.analytics);
 const base = new URL(url).pathname;
 rmSync(OUT, { recursive: true, force: true });
 const options = { base, tags: Object.keys(config.tags), images: createImages({ folder: "posts", out: OUT, base }) };
@@ -18,12 +20,15 @@ const write = (path, text) => {
   writeFileSync(file, text);
 };
 
-const [posts, pages] = [await loadFolder("posts", options), await loadFolder("pages", options)];
+const posts = await loadFolder("posts", options);
+// Сторінка про приватність потрібна, лише коли ввімкнено якийсь сервіс
+const pages = (await loadFolder("pages", options)).filter((p) => analytics || p.slug !== "privacy");
+for (const p of pages) p.html = p.html.replace("<p>{{services}}</p>", () => `<ul>${analytics.services.map((s) => `<li>${s}</li>`).join("")}</ul>`);
 
 const css = readFileSync("assets/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "");
-const js = readFileSync("assets/app.js", "utf8");
+const js = readFileSync("assets/app.js", "utf8") + readFileSync("assets/analytics.js", "utf8");
 const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
-const html = templates({ config, url, version, pages });
+const html = templates({ config, url, version, pages, analytics });
 
 const tags = new Map();
 for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? []), p]);
@@ -44,4 +49,4 @@ write("sitemap.xml", html.sitemap([
 ]));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
 
-console.log(`Готово: статей ${posts.length}, сторінок ${pages.length}, тегів ${tags.size}. ${url}`);
+console.log(`Готово: статей ${posts.length}, сторінок ${pages.length}, тегів ${tags.size}. ${url}${analytics ? `\nУвімкнено: ${analytics.services.join(", ")}` : ""}`);
