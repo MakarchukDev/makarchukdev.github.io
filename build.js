@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import sharp from "sharp";
 import config from "./site.config.js";
 import { analyticsSettings } from "./lib/analytics.js";
 import { createCards } from "./lib/card.js";
@@ -28,10 +29,20 @@ const posts = await loadFolder("posts", options);
 const pages = (await loadFolder("pages", options)).filter((p) => analytics || p.slug !== "privacy");
 for (const p of pages) p.html = p.html.replace("<p>{{services}}</p>", () => `<ul>${analytics.services.map((s) => `<li>${s}</li>`).join("")}</ul>`);
 
-// Для соцмереж: фото зі статті, а якщо його немає, картинка із заголовком
+// Для соцмереж. Статті: своє фото або картинка із заголовком. Головна, сторінки й теги: social.png
 const card = createCards({ out: OUT, base, name: config.name });
-for (const p of [...posts, ...pages]) p.og = p.image?.og ?? card({ slug: p.slug, title: p.title, file: p.source.split("/").pop(), tags: p.tags });
-const homeCard = card({ slug: "home", title: config.title, file: "README.md" });
+let social;
+if (existsSync("social.png")) {
+  const jpg = await sharp("social.png").resize(1200, 630, { fit: "cover" }).flatten({ background: "#fff" }).jpeg({ quality: 88, chromaSubsampling: "4:4:4" }).toBuffer();
+  const file = `images/social-${createHash("sha256").update(jpg).digest("hex").slice(0, 8)}.jpg`;
+  mkdirSync(join(OUT, "images"), { recursive: true });
+  writeFileSync(join(OUT, file), jpg);
+  social = base + file;
+}
+const cardFor = (p) => card({ slug: p.slug, title: p.title, file: p.source.split("/").pop(), tags: p.tags });
+for (const p of posts) p.og = p.image?.og ?? cardFor(p);
+for (const p of pages) p.og = p.image?.og ?? social ?? cardFor(p);
+const homeCard = social ?? card({ slug: "home", title: config.title, file: "README.md" });
 
 const css = readFileSync("assets/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "");
 const js = readFileSync("assets/app.js", "utf8") + readFileSync("assets/analytics.js", "utf8") + readFileSync("assets/404.js", "utf8");

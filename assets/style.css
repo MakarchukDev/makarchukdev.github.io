@@ -321,3 +321,4 @@ footer a, #consent { color:var(--dim); }
 @media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }
 @media (prefers-reduced-motion:reduce) { html, .view { scroll-behavior:auto; } }
 @media print { .consent, .top, footer, .toc, .toc-mobile, .copy, .edit, .caret { display:none; } }
+li:has(> input[type="checkbox"]), li:has(> p > input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
