@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "7 * * * *" # щогодини: чи не настав час запланованої статті
 
 permissions:
   contents: read
@@ -31,8 +33,19 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
+      # За розкладом публікуємо, лише якщо збірка відрізняється від живого сайту
+      - id: check
+        run: |
+          site=$(sed -n 's/^Sitemap: \(.*\)sitemap\.xml$/\1/p' dist/robots.txt)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && curl -fsS "${site}build.txt?$GITHUB_RUN_ID" | cmp -s - dist/build.txt; then
+            echo "Нового немає"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.publish
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-      - id: pages
+      - if: steps.check.outputs.publish
+        id: pages
         uses: actions/deploy-pages@v4

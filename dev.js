@@ -7,7 +7,7 @@ import { extname, join, normalize } from "node:path";
 
 const PORT = 4321, BASE = "/blog/";
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
-const build = () => spawnSync(process.execPath, ["build.js"], { stdio: "inherit", env: { ...process.env, SITE_URL: `http://localhost:${PORT}${BASE}` } });
+const build = () => spawnSync(process.execPath, ["build.js"], { stdio: "inherit", env: { ...process.env, DRAFTS: "1", SITE_URL: `http://localhost:${PORT}${BASE}` } });
 
 // Windows повідомляє й про читання файлів, тому порівнюємо час зміни та розмір
 const WATCHED = ["posts", "pages", "assets", "lib", "site.config.js"];

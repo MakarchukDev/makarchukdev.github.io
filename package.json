@@ -11,7 +11,9 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@expo-google-fonts/jetbrains-mono": "^0.4.1",
     "@primer/octicons": "^19.44.0",
+    "@resvg/resvg-js": "^2.6.2",
     "marked": "^18.4.4",
     "sharp": "^0.35.6",
     "shiki": "^4.8.1"

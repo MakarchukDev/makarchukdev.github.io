@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { analyticsSettings, verificationTags } from "../lib/analytics.js";
 import { lostGraph } from "../lib/lost.js";
+import { fit, wrap } from "../lib/card.js";
+import { findComments } from "../lib/comments.js";
 import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
 import sharp from "sharp";
 import { createImages } from "../lib/images.js";
-import { siteUrl, slugify, tagBotLinks } from "../lib/util.js";
+import { kyivDate, siteUrl, slugify, tagBotLinks } from "../lib/util.js";
 
 sharp.cache(false); // інакше Windows не дає видалити тимчасові файли
 const dir = mkdtempSync(join(tmpdir(), "blog-"));
@@ -42,7 +44,7 @@ test("налаштування у файлі мають перевагу", async
   const [p] = await load({ "2025-03-01-a.md": "---\ntitle: \"Своя: назва\"\ntags: [Один, Два]\ndescription: Опис\n---\nТекст" });
   assert.equal(p.title, "Своя: назва");
   assert.deepEqual(p.tags, ["Один", "Два"]);
-  assert.equal(p.date.toISOString().slice(0, 10), "2025-03-01");
+  assert.equal(p.date.toLocaleDateString("sv", { timeZone: "Europe/Kyiv" }), "2025-03-01");
   assert.equal(p.slug, "a");
 });
 
@@ -123,4 +125,42 @@ test("коди підтвердження: сам код або весь тег"
 test("графік 404: 38 стовпчиків по 7 і однаковий щоразу", () => {
   assert.equal(lostGraph().match(/<i /g).length, 38 * 7);
   assert.equal(lostGraph(), lostGraph());
+});
+
+test("дати за київським часом, взимку і влітку", () => {
+  assert.equal(kyivDate("2026-12-25 09:00").toISOString(), "2026-12-25T07:00:00.000Z");
+  assert.equal(kyivDate("2026-07-01").toISOString(), "2026-06-30T21:00:00.000Z");
+  assert.ok(isNaN(kyivDate("скоро")));
+  assert.ok(isNaN(kyivDate(undefined)));
+});
+
+test("заплановані статті й чернетки не публікуються завчасно", async () => {
+  const folder = join(dir, "later");
+  mkdirSync(folder);
+  writeFileSync(join(folder, "a.md"), "---\ndate: 2030-01-01 10:00\n---\n# Потім");
+  writeFileSync(join(folder, "b.md"), "---\ndraft: true\n---\n# Чернетка");
+  writeFileSync(join(folder, "2030-02-01-c.md"), "# Дата в назві");
+  const slugs = async (options) => (await loadFolder(folder, { base: "/", tags: [], ...options })).map((p) => p.slug).sort();
+  assert.deepEqual(await slugs({ now: new Date("2030-01-01T07:59:00Z") }), []);
+  assert.deepEqual(await slugs({ now: new Date("2030-01-01T08:01:00Z") }), ["a"]);
+  assert.deepEqual(await slugs({ drafts: true, now: new Date("2029-01-01") }), ["a", "b", "c"]);
+  writeFileSync(join(folder, "d.md"), "---\ndate: завтра\n---\n# Погана дата");
+  await assert.rejects(slugs({}), /незрозуміла дата/);
+});
+
+test("заголовок на картинці вміщається", () => {
+  assert.deepEqual(wrap("один два три", 8), ["один", "два три"]);
+  for (const title of ["SEO", "LiqPay у PHP: як працює підпис платежу", "Дуже довгий заголовок ".repeat(6)]) {
+    const { size, lines } = fit(title);
+    assert.ok(size >= 32 && lines.length * size * 1.3 <= 340, title.slice(0, 20));
+  }
+});
+
+test("коментарі вмикаються самі, коли giscus встановлено", async () => {
+  const reply = (data) => async () => ({ json: async () => data });
+  const config = { comments: true, repo: "a/b" };
+  assert.equal(await findComments(config, reply({ error: "giscus is not installed on this repository" })), null);
+  assert.equal(await findComments({ ...config, comments: false }), null);
+  assert.deepEqual(await findComments(config, reply({ repositoryId: "R", categories: [{ id: "1", name: "General" }, { id: "2", name: "Announcements" }] })),
+    { repo: "a/b", "repo-id": "R", category: "Announcements", "category-id": "2" });
 });

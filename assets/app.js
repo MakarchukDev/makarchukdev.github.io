@@ -146,7 +146,7 @@ const sync = () => {
 themeBtn.onclick = () => {
   // Спершу зберігаємо: перехід виконує swap пізніше, а не одразу
   const theme = html.dataset.theme === "dark" ? "light" : "dark";
-  const swap = () => { html.dataset.theme = theme; sync(); };
+  const swap = () => { html.dataset.theme = theme; sync(); $(".giscus-frame")?.contentWindow.postMessage({ giscus: { setConfig: { theme } } }, "https://giscus.app"); };
   save("theme", theme);
   if (motion && document.startViewTransition) document.startViewTransition(swap); else swap();
 };
@@ -260,3 +260,17 @@ addEventListener("pagehide", () => { try { sessionStorage[place] = view.scrollTo
 if (inner() && /reload|back_forward/.test(performance.getEntriesByType("navigation")[0]?.type)) {
   try { view.scrollTo({ top: +sessionStorage[place] || 0, behavior: "instant" }); } catch { /* приватний режим */ }
 }
+
+/* ---------- Коментарі: завантажуються, лише коли до них догортали ---------- */
+const talk = $(".giscus");
+if (talk) new IntersectionObserver(([entry], watcher) => {
+  if (!entry.isIntersecting) return;
+  watcher.disconnect();
+  const s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.crossOrigin = "anonymous";
+  Object.assign(s.dataset, talk.dataset, {
+    mapping: "pathname", strict: "1", reactionsEnabled: "1", emitMetadata: "0", inputPosition: "top", theme: html.dataset.theme
+  });
+  document.head.append(s);
+}).observe(talk);

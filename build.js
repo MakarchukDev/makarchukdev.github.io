@@ -3,6 +3,8 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path";
 import config from "./site.config.js";
 import { analyticsSettings } from "./lib/analytics.js";
+import { createCards } from "./lib/card.js";
+import { findComments } from "./lib/comments.js";
 import { loadFolder } from "./lib/content.js";
 import { createImages } from "./lib/images.js";
 import { templates } from "./lib/templates.js";
@@ -13,11 +15,13 @@ const url = siteUrl(config);
 const analytics = analyticsSettings(config.analytics);
 const base = new URL(url).pathname;
 rmSync(OUT, { recursive: true, force: true });
-const options = { base, tags: Object.keys(config.tags), images: createImages({ folder: "posts", out: OUT, base }) };
+const options = { base, tags: Object.keys(config.tags), images: createImages({ folder: "posts", out: OUT, base }), drafts: process.env.DRAFTS === "1" };
+const result = createHash("sha256");
 const write = (path, text) => {
   const file = join(OUT, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
+  result.update(path + text);
 };
 
 const posts = await loadFolder("posts", options);
@@ -25,10 +29,15 @@ const posts = await loadFolder("posts", options);
 const pages = (await loadFolder("pages", options)).filter((p) => analytics || p.slug !== "privacy");
 for (const p of pages) p.html = p.html.replace("<p>{{services}}</p>", () => `<ul>${analytics.services.map((s) => `<li>${s}</li>`).join("")}</ul>`);
 
+// Для соцмереж: фото зі статті, а якщо його немає, картинка із заголовком
+const card = createCards({ out: OUT, base, name: config.name });
+for (const p of [...posts, ...pages]) p.og = p.image?.og ?? card({ slug: p.slug, title: p.title, file: p.source.split("/").pop(), tags: p.tags });
+const homeCard = card({ slug: "home", title: config.title, file: "README.md" });
+
 const css = readFileSync("assets/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "");
 const js = readFileSync("assets/app.js", "utf8") + readFileSync("assets/analytics.js", "utf8") + readFileSync("assets/404.js", "utf8");
 const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
-const html = templates({ config, url, version, pages, analytics });
+const html = templates({ config, url, version, pages, analytics, homeCard, comments: await findComments(config) });
 
 const tags = new Map();
 for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? []), p]);
@@ -48,5 +57,7 @@ write("sitemap.xml", html.sitemap([
   ...[...tags].filter(([, list]) => list.length > 1).map(([name, list]) => [`tags/${slugify(name)}/`, list[0].updated])
 ]));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
+// Відбиток збірки: за ним щогодинна перевірка бачить, чи є що публікувати
+writeFileSync(join(OUT, "build.txt"), result.digest("hex"));
 
 console.log(`Готово: статей ${posts.length}, сторінок ${pages.length}, тегів ${tags.size}. ${url}${analytics ? `\nУвімкнено: ${analytics.services.join(", ")}` : ""}`);

@@ -263,6 +263,10 @@ footer a, #consent { color:var(--dim); }
   footer a, #consent { min-height:2.75rem; }
 }
 
+.talk { margin-top:2.5rem; min-height:12rem; }
+.talk h2 { margin-bottom:1rem; font-size:1.5rem; }
+.badge { padding:0 .6rem; color:#fff; background:#9a6700; border-radius:99px; }
+
 /* Сторінка 404 */
 .lost { padding-block:3rem; --l0:#eff2f5; --l1:#aceebb; --l3:#2da44e; --l4:#116329; }
 [data-theme=dark] .lost { --l0:#151b23; --l1:#033a16; --l3:#2ea043; --l4:#56d364; }
