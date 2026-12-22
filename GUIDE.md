@@ -102,7 +102,7 @@ GitHub перевіряє щогодини, чи настав час. Статт
 
     /start liqpay-php_button_google
 
-- **Сторінка**: адреса статті, `home`, `about` або `tag-seo`.
+- **Сторінка**: адреса статті, `home`, `services` або `tag-seo`.
 - **Місце**: `button` (кнопка під статтею), `text` (посилання в тексті), `footer` (низ сторінки).
 - **Джерело**: `google`, `facebook`, `direct` тощо. Для своїх публікацій додавайте до адреси сайту `?utm_source=instagram`.
 
