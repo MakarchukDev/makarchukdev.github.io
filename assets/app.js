@@ -6,6 +6,22 @@ const save = (k, v) => { try { localStorage[k] = v; } catch { /* приватн�
 // Вимкнено, якщо в системі людини вибрано менше анімації
 const motion = html.classList.contains("typing");
 
+/* ---------- Свіжа версія ----------
+   GitHub дозволяє браузеру тримати сторінку 10 хвилин. Якщо сайт за цей час оновився, перечитуємо її один раз. */
+const buildUrl = new URL("build.txt", document.currentScript.src);
+async function refresh() {
+  try {
+    const res = await fetch(`${buildUrl}?${Date.now()}`, { cache: "no-store" });
+    const build = (await res.text()).trim(), key = `fresh:${location.pathname}`;
+    if (!res.ok || build === html.dataset.build || sessionStorage[key] === build || $("#search")?.value) return;
+    sessionStorage[key] = build;
+    await fetch(location.href, { cache: "reload" });
+    location.reload();
+  } catch { /* немає мережі або приватний режим */ }
+}
+refresh();
+addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
+
 /* ---------- Друкарська машинка ----------
    Весь текст уже на сторінці. Невидимою робиться лише частина після курсора,
    тому нічого не стрибає, а пошук і копіювання працюють одразу. */

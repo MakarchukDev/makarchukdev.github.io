@@ -18,12 +18,8 @@ const base = new URL(url).pathname;
 rmSync(OUT, { recursive: true, force: true });
 const options = { base, tags: Object.keys(config.tags), images: createImages({ folder: "posts", out: OUT, base }), drafts: process.env.DRAFTS === "1" };
 const result = createHash("sha256");
-const write = (path, text) => {
-  const file = join(OUT, path);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, text);
-  result.update(path + text);
-};
+const files = new Map();
+const write = (path, text) => { files.set(path, text); result.update(path + text); };
 
 const posts = await loadFolder("posts", options);
 // Сторінка про приватність потрібна, лише коли ввімкнено якийсь сервіс
@@ -73,7 +69,13 @@ write("sitemap.xml", html.sitemap([
   ...[...tags].filter(([, list]) => list.length > 1).map(([name, list]) => [`tags/${slugify(name)}/`, list[0].updated])
 ]));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
-// Відбиток збірки: за ним щогодинна перевірка бачить, чи є що публікувати
-writeFileSync(join(OUT, "build.txt"), result.digest("hex"));
+// Відбиток збірки. За ним щогодинна перевірка бачить, чи є що публікувати, а сторінка в браузері, чи вона не застаріла
+const build = result.digest("hex");
+files.set("build.txt", build);
+for (const [path, text] of files) {
+  const file = join(OUT, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text.replace("__BUILD__", build));
+}
 
 console.log(`Готово: статей ${posts.length}, сторінок ${pages.length}, тегів ${tags.size}. ${url}${analytics ? `\nУвімкнено: ${analytics.services.join(", ")}` : ""}`);
