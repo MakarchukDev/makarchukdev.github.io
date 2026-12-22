@@ -39,7 +39,7 @@ export default {
 
   // Підтвердження сайту. Можна вставити код або весь тег <meta>
   verification: {
-    google: "",    // Google Search Console
+    google: "oo52uvs-KMQPkSEOE99MKrCNsCYomXrBDOc-_tdpmZs",    // Google Search Console
     bing: "",      // Bing Webmaster Tools
     facebook: ""   // Meta Business: підтвердження домену
   },
