@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
+import sharp from "sharp";
+import { createImages } from "../lib/images.js";
+import { siteUrl, slugify, tagBotLinks } from "../lib/util.js";
+
+sharp.cache(false); // інакше Windows не дає видалити тимчасові файли
+const dir = mkdtempSync(join(tmpdir(), "blog-"));
+after(() => rmSync(dir, { recursive: true, force: true }));
+let n = 0;
+async function load(files) {
+  const folder = join(dir, String(++n));
+  mkdirSync(folder);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+  return loadFolder(folder, { base: "/blog/", tags: ["PHP", "Git", "GitHub"] });
+}
+
+test("файл без жодних налаштувань", async () => {
+  const [p] = await load({ "Моя стаття.md": "# Привіт, PHP\n\nПерший **абзац**.\n\n## Розділ\n\n```php a.php\necho 1 < 2;\n```\n" });
+  assert.equal(p.slug, "moia-stattia");
+  assert.equal(p.title, "Привіт, PHP");
+  assert.equal(p.description, "Перший абзац.");
+  assert.deepEqual(p.tags, ["PHP"]);
+  assert.deepEqual(p.toc, [{ id: "rozdil", text: "Розділ", level: 2 }]);
+  assert.match(p.html, /class="file"><svg[^>]*>.*?<\/svg>a\.php</);
+  assert.doesNotMatch(p.html, /<h1/);
+});
+
+test("звичайний txt отримує заголовки", async () => {
+  const [p] = await load({ "note.txt": "Назва статті\n\nТекст абзацу.\n\nПідзаголовок\n\nЩе текст." });
+  assert.equal(p.title, "Назва статті");
+  assert.match(p.html, /<h2 id="pidzaholovok">/);
+});
+
+test("налаштування у файлі мають перевагу", async () => {
+  const [p] = await load({ "2025-03-01-a.md": "---\ntitle: \"Своя: назва\"\ntags: [Один, Два]\ndescription: Опис\n---\nТекст" });
+  assert.equal(p.title, "Своя: назва");
+  assert.deepEqual(p.tags, ["Один", "Два"]);
+  assert.equal(p.date.toISOString().slice(0, 10), "2025-03-01");
+  assert.equal(p.slug, "a");
+});
+
+test("посилання та картинки ведуть на адреси сайту", async () => {
+  const [p] = await load({ "a.md": "# A\n\n[б](Інша.md#x) ![k](images/k.png) [g](https://g.co) [t](#t)" });
+  assert.match(p.html, /href="\/blog\/posts\/insha\/#x"/);
+  assert.match(p.html, /src="\/blog\/posts\/images\/k\.png"/);
+  assert.match(p.html, /href="https:\/\/g\.co"/);
+  assert.match(p.html, /href="#t"/);
+});
+
+test("чернетки не публікуються, однакові адреси дають зрозумілу помилку", async () => {
+  assert.equal((await load({ "_a.md": "# A", "b.md": "---\ndraft: true\n---\n# B" })).length, 0);
+  await assert.rejects(load({ "a.md": "# A", "2025-01-01-a.md": "# A" }), /Однакова адреса/);
+});
+
+test("Git не плутається з GitHub", async () => {
+  const [p] = await load({ "a.md": "# GitHub Pages\n\nТекст" });
+  assert.deepEqual(p.tags, ["GitHub"]);
+});
+
+test("дрібниці", () => {
+  assert.equal(slugify("Щось про Їжу 2.0!"), "shchos-pro-izhu-2-0");
+  assert.deepEqual(frontmatter("\uFEFF---\r\na: 1\r\n---\r\nx"), { meta: { a: "1" }, body: "x" });
+  assert.equal(siteUrl({ repo: "Me/Blog" }, {}), "https://me.github.io/Blog/");
+  assert.equal(siteUrl({ repo: "Me/me.github.io" }, {}), "https://me.github.io/");
+  assert.equal(siteUrl({ repo: "a/b", url: "https://x.ua" }, {}), "https://x.ua/");
+});
+
+test("картинки: стиснення, підпис, галерея, обкладинка", async () => {
+  const folder = join(dir, "pics"), out = join(dir, "out");
+  mkdirSync(join(folder, "images"), { recursive: true });
+  const photo = (w, h, name) => sharp({ create: { width: w, height: h, channels: 3, background: "#2da44e" } }).withExif({ IFD0: { Copyright: "secret" } }).jpeg().toFile(join(folder, "images", name));
+  await Promise.all([photo(3000, 2000, "Моє фото.jpg"), photo(300, 200, "a.jpg")]);
+  writeFileSync(join(folder, "a.md"), "# A\n\n![Гарний вид](моє фото.jpg)\n\n![](a.jpg)\n![[a.jpg]]\n\n`![x](y z.png)` ![немає](nope.png)");
+  const [p] = await loadFolder(folder, { base: "/blog/", tags: [], images: createImages({ folder, out, base: "/blog/" }) });
+
+  assert.match(p.html, /<figcaption>Гарний вид<\/figcaption>/);
+  assert.match(p.html, /width="1600" height="1067"/);
+  assert.match(p.html, /class="gallery"/);
+  assert.equal(p.html.match(/class="picture"/g).length, 3);
+  assert.match(p.html, /<code>!\[x\]\(y z\.png\)<\/code>/);
+  assert.match(p.cover.src, /^\/blog\/images\/a-[0-9a-f]{8}-300\.webp$/);
+  const files = readdirSync(join(out, "images"));
+  assert.ok(files.length >= 6);
+  for (const f of files) assert.equal((await sharp(join(out, "images", f)).metadata()).exif, undefined);
+});
+
+test("час читання враховує текст, код і картинки", () => {
+  const text = "слово ".repeat(360), code = [{ text: "a\n\n".repeat(20) }];
+  assert.deepEqual(readingStats(text, [], ""), { words: 360, minutes: 2 });
+  assert.equal(readingStats(text, code, "").minutes, 3);
+  assert.equal(readingStats("", [], "").minutes, 1);
+});
+
+test("мітки для Telegram-бота", () => {
+  const link = (url) => `<a href="${url}">x</a>`;
+  assert.match(tagBotLinks(link("https://t.me/MyBot"), "a", "text"), /href="https:\/\/t\.me\/MyBot\?start=a_text" data-bot/);
+  for (const url of ["https://t.me/person", "https://t.me/MyBot?start=own"]) assert.equal(tagBotLinks(link(url), "a", "text"), link(url));
+  const mark = tagBotLinks(link("https://t.me/MyBot"), "very-long-".repeat(9), "footer").match(/start=([\w-]+)"/)[1];
+  assert.ok(`${mark}_${"s".repeat(16)}`.length <= 64);
+});

@@ -1,0 +1,47 @@
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import config from "./site.config.js";
+import { loadFolder } from "./lib/content.js";
+import { createImages } from "./lib/images.js";
+import { templates } from "./lib/templates.js";
+import { siteUrl, slugify } from "./lib/util.js";
+
+const OUT = "dist";
+const url = siteUrl(config);
+const base = new URL(url).pathname;
+rmSync(OUT, { recursive: true, force: true });
+const options = { base, tags: Object.keys(config.tags), images: createImages({ folder: "posts", out: OUT, base }) };
+const write = (path, text) => {
+  const file = join(OUT, path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+};
+
+const [posts, pages] = [await loadFolder("posts", options), await loadFolder("pages", options)];
+
+const css = readFileSync("assets/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s*\n\s*/g, "");
+const js = readFileSync("assets/app.js", "utf8");
+const version = createHash("sha256").update(css + js).digest("hex").slice(0, 8);
+const html = templates({ config, url, version, pages });
+
+const tags = new Map();
+for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? []), p]);
+
+cpSync("assets", OUT, { recursive: true });
+write("style.css", css);
+write("index.html", html.home(posts, [...tags.keys()]));
+write("404.html", html.notFound());
+for (const p of posts) write(`posts/${p.slug}/index.html`, html.post(p, posts));
+for (const p of pages) write(`${p.slug}/index.html`, html.page(p));
+for (const [name, list] of tags) write(`tags/${slugify(name)}/index.html`, html.tag(name, list));
+write("feed.xml", html.feed(posts));
+write("sitemap.xml", html.sitemap([
+  ["", posts[0] && new Date(Math.max(...posts.map((p) => p.updated)))],
+  ...posts.map((p) => [`posts/${p.slug}/`, p.updated]),
+  ...pages.map((p) => [`${p.slug}/`, p.updated]),
+  ...[...tags].filter(([, list]) => list.length > 1).map(([name, list]) => [`tags/${slugify(name)}/`, list[0].updated])
+]));
+write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
+
+console.log(`Готово: статей ${posts.length}, сторінок ${pages.length}, тегів ${tags.size}. ${url}`);
