@@ -13,9 +13,9 @@
   color-scheme:dark;
 }
 *, ::before, ::after { box-sizing:border-box; }
-/* Місце під прокрутку є завжди, тому шапка не зсувається між довгими й короткими сторінками */
-html { scrollbar-gutter:stable; scrollbar-width:thin; scrollbar-color:var(--line) transparent; background:var(--canvas); scroll-behavior:smooth; scroll-padding-top:5.5rem; -webkit-text-size-adjust:100%; }
+html { scrollbar-width:thin; scrollbar-color:var(--line) transparent; background:var(--canvas); scroll-behavior:smooth; scroll-padding-top:5.5rem; -webkit-text-size-adjust:100%; }
 body { margin:0; min-height:100vh; display:flex; flex-direction:column; background:var(--canvas); color:var(--text); font:1rem/1.6 var(--sans); }
+.view { flex:1; display:flex; flex-direction:column; outline:0; }
 main { flex:1; }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin:0; }
 h1, h2, h3, h4 { line-height:1.25; font-weight:600; text-wrap:balance; }
@@ -262,6 +262,21 @@ footer a, #consent { color:var(--dim); }
   .anchor { display:none; }
   footer a, #consent { min-height:2.75rem; }
 }
+
+/* Комп'ютер: прокручується вміст під шапкою, а не вся сторінка, тому смуга шапки не торкається.
+   Місце під смугу є завжди, і в шапці теж (.bar), тож між сторінками нічого не зсувається.
+   На телефоні лишається звичайна прокрутка, щоб ховався адресний рядок. */
+@media screen and (min-width:641px) and (hover:hover) and (pointer:fine) {
+  html { overflow:hidden; }
+  body { height:100vh; height:100dvh; min-height:0; overflow:hidden; timeline-scope:--view; }
+  .top { flex:none; }
+  .view, .bar { scrollbar-gutter:stable; scrollbar-width:thin; }
+  .bar { overflow:hidden; }
+  .view { min-height:0; overflow-y:auto; scroll-behavior:smooth; scroll-padding-top:1.5rem; scroll-timeline:--view; }
+  .view > * { flex-shrink:0; }
+  .progress { animation-timeline:--view; }
+  .toc { top:1.5rem; }
+}
 @media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media (prefers-reduced-motion:reduce) { html, .view { scroll-behavior:auto; } }
 @media print { .consent, .top, footer, .toc, .toc-mobile, .copy, .edit, .caret { display:none; } }

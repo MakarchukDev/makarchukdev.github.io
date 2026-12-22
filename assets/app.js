@@ -241,3 +241,22 @@ if (toc.length) {
   }, { rootMargin: "-64px 0px -65% 0px" });
   for (const id of link.keys()) spy.observe(document.getElementById(id));
 }
+
+/* ---------- Прокрутка під шапкою ---------- */
+const view = $(".view");
+const inner = () => getComputedStyle(view).overflowY === "auto";
+
+// Клавіші прокрутки мають працювати одразу, без кліку по сторінці
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || !inner()) return;
+  const on = document.activeElement;
+  const keys = on === document.body ? /^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/ : /^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/;
+  if (keys.test(e.key) && (on === document.body || on.closest(".top"))) view.focus({ preventScroll: true });
+});
+
+// Після оновлення сторінки чи кнопки «Назад» повертаємось на те саме місце
+const place = `scroll:${location.pathname}`;
+addEventListener("pagehide", () => { try { sessionStorage[place] = view.scrollTop; } catch { /* приватний режим */ } });
+if (inner() && /reload|back_forward/.test(performance.getEntriesByType("navigation")[0]?.type)) {
+  try { view.scrollTo({ top: +sessionStorage[place] || 0, behavior: "instant" }); } catch { /* приватний режим */ }
+}
