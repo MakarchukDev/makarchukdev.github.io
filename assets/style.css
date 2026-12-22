@@ -116,10 +116,20 @@ figcaption, .bar { display:flex; align-items:center; min-height:2.6rem; backgrou
 .cards h3 a:not(:hover) { text-decoration:none; }
 .cards p { margin:.5rem 0 1rem; font-size:.9375rem; color:var(--dim); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
 .cards .meta { gap:.25rem 1rem; margin-top:auto; }
-.with-thumb { position:relative; }
-.with-thumb h3 { min-height:4.5rem; padding-right:6rem; }
-.thumb { position:absolute; right:1.25rem; top:1.25rem; }
-.thumb img { display:block; width:5rem; height:4.5rem; object-fit:cover; border:1px solid var(--line); border-radius:6px; }
+/* Натискається вся картка, а теги лишаються окремими посиланнями */
+.cards li { position:relative; overflow:hidden; }
+.cards h3 a::after { content:""; position:absolute; inset:0; }
+.cards .tag { position:relative; }
+.peek { height:11rem; margin:-1.25rem -1.25rem 1.1rem; overflow:hidden; background:var(--code); border-bottom:1px solid var(--line); }
+.peek img { display:block; width:100%; height:100%; object-fit:cover; }
+/* Схеми показуються цілими, фото заповнює всю обкладинку */
+.peek img[src$=".svg"] { object-fit:contain; background:#f6f8fa; }
+.peek .bar { min-height:2.1rem; }
+.peek .lights { width:9px; height:9px; margin:0 2.6rem 0 .9rem; box-shadow:14px 0 #febc2e, 28px 0 #28c840; }
+.peek .file { font-size:.75rem; }
+.peek .shiki { padding:.7rem 0; overflow:hidden; font-size:.75rem; mask-image:linear-gradient(#000 55%, transparent); }
+.peek-icon { display:grid; place-items:center; height:100%; color:var(--dim); }
+.peek-icon svg { width:48px; height:48px; }
 .when { display:flex; justify-content:space-between; gap:1rem; margin:1rem -1.25rem 0; padding:.65rem 1.25rem; font-size:.875rem; color:var(--dim); border-top:1px solid var(--line); }
 .when span { display:inline-flex; align-items:center; gap:.4rem; white-space:nowrap; }
 .meta { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; margin-top:.75rem; font-size:.875rem; color:var(--dim); }
@@ -444,3 +454,8 @@ li:has(> input[type="checkbox"]), li:has(> p > input[type="checkbox"]) { list-st
   .repo-files { grid-column:1/-1; }
   .repo-files a { min-height:2.5rem; }
 }
+
+/* В обкладинці код не переноситься на жодному екрані */
+.peek .shiki code { width:max-content; white-space:pre; }
+.peek .line { display:inline; padding-left:0; }
+.peek .line::before { position:static; width:1.75rem; margin-right:.8rem; }

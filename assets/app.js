@@ -215,7 +215,7 @@ document.addEventListener("keydown", (e) => {
 /* ---------- Пошук ---------- */
 const search = $("#search");
 if (search) {
-  const rows = $$("#posts li").map((li) => [li, li.textContent.toLowerCase()]);
+  const rows = $$("#posts li").map((li) => [li, $$("h3, p, .meta", li).map((e) => e.textContent).join(" ").toLowerCase()]);
   search.oninput = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     let found = 0;

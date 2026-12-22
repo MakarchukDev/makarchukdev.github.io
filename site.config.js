@@ -3,9 +3,9 @@ export default {
   name: "MakarchukDev",
 
   // Головна сторінка. Послуги на ній беруться з pages/services.md, статті: три найновіші
-  title: "Роблю сайти й ботів та пишу, як це працює",
-  description: "Сайти на Next.js, Laravel і WordPress, Telegram- та Discord-боти, SEO. А в блозі прості статті з кодом, який можна скопіювати.",
-  homeContact: "Є задача чи питання? Напишіть у Telegram",
+  title: "Веброзробка, автоматизація та SEO для бізнесу",
+  description: "Створення сайтів на Next.js, Laravel і WordPress, розробка Telegram- та Discord-ботів, технічне SEO. У блозі: практичні статті з прикладами коду.",
+  homeContact: "Обговорімо ваш проєкт",
 
   // Сторінка з усіма статтями
   blog: {
