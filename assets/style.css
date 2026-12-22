@@ -377,19 +377,29 @@ body:has(.consent) .dock { display:none; }
 @media print { .consent, .dock, .top, footer, .toc, .toc-mobile, .copy, .edit, .caret { display:none; } }
 li:has(> input[type="checkbox"]), li:has(> p > input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }
 
-/* Код на першому екрані, вузький екран або дотик: рядки переносяться, вікно не прокручується й не ловить палець */
+/* Код на вузькому екрані або з дотиком: рядки переносяться, вікно не прокручується й не ловить палець */
 @media (max-width:900px), (pointer:coarse) {
-  .hero .shiki { overflow:hidden; }
-  .hero .shiki code { width:auto; padding-right:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
-  .hero .line { position:relative; display:inline-block; width:100%; min-height:1.6em; padding-left:3.5rem; vertical-align:top; }
-  .hero .line::before { position:absolute; left:0; top:0; margin:0; }
+  .shiki { overflow:hidden; }
+  .shiki code { width:auto; padding-right:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .line { position:relative; display:inline-block; width:100%; min-height:1.6em; padding-left:3.5rem; vertical-align:top; }
+  .line::before { position:absolute; left:0; top:0; margin:0; }
 }
 @media (max-width:640px) {
-  .hero .line { padding-left:2.35rem; }
+  .line { padding-left:2.35rem; }
   /* Усі файли видно без прокрутки: назва лише у відкритого */
   .demo .tabs { flex:1; min-width:0; overflow:hidden; }
   .demo .tabs button { flex:none; justify-content:center; width:2.75rem; padding:0; }
   .demo .tabs button span { display:none; }
   .demo .tabs [aria-pressed=true] { flex:1; min-width:0; padding:0 .6rem; }
   .demo .tabs [aria-pressed=true] span { display:block; overflow:hidden; text-overflow:ellipsis; }
+}
+
+/* Телефон: таблиці вміщаються в екран, посилання зручно натискати пальцем */
+@media (max-width:640px) {
+  .table { font-size:.875rem; }
+  .table :is(th, td) { padding:.5rem .6rem; }
+  .table code { overflow-wrap:anywhere; white-space:normal; }
+  .meta .tag { padding-block:.4rem; }
+  .meta { row-gap:0; align-items:center; }
+  .edit a { display:inline-flex; align-items:center; gap:.4rem; min-height:2.75rem; }
 }
