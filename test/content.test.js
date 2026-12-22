@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { analyticsSettings, verificationTags } from "../lib/analytics.js";
+import { lostGraph } from "../lib/lost.js";
 import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
 import sharp from "sharp";
 import { createImages } from "../lib/images.js";
@@ -117,4 +118,9 @@ test("коди підтвердження: сам код або весь тег"
   const want = '<meta name="google-site-verification" content="abc">';
   assert.equal(verificationTags({ google: "abc", bing: "" }), want);
   assert.equal(verificationTags({ google: want }), want);
+});
+
+test("графік 404: 38 стовпчиків по 7 і однаковий щоразу", () => {
+  assert.equal(lostGraph().match(/<i /g).length, 38 * 7);
+  assert.equal(lostGraph(), lostGraph());
 });
