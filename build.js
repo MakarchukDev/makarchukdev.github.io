@@ -59,14 +59,15 @@ for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? [
 
 cpSync("assets", OUT, { recursive: true });
 write("style.css", css);
-write("index.html", html.home(posts, [...tags.keys()]));
+write("index.html", html.home(posts));
+write("blog/index.html", html.blog(posts, [...tags.keys()]));
 write("404.html", html.notFound());
 for (const p of posts) write(`posts/${p.slug}/index.html`, html.post(p, posts));
 for (const p of pages) write(`${p.slug}/index.html`, html.page(p));
 for (const [name, list] of tags) write(`tags/${slugify(name)}/index.html`, html.tag(name, list));
 write("feed.xml", html.feed(posts));
 write("sitemap.xml", html.sitemap([
-  ["", posts[0] && new Date(Math.max(...posts.map((p) => p.updated)))],
+  ...["", "blog/"].map((path) => [path, posts[0] && new Date(Math.max(...posts.map((p) => p.updated)))]),
   ...posts.map((p) => [`posts/${p.slug}/`, p.updated]),
   ...pages.map((p) => [`${p.slug}/`, p.updated]),
   ...[...tags].filter(([, list]) => list.length > 1).map(([name, list]) => [`tags/${slugify(name)}/`, list[0].updated])

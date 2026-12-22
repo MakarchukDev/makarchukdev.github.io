@@ -1,8 +1,18 @@
 // Усі налаштування сайту. Порожні поля просто не показуються.
 export default {
   name: "MakarchukDev",
-  title: "Блог про створення сайтів",
-  description: "Прості статті про WordPress, PHP, SEO та GitHub. З прикладами коду, які можна скопіювати.",
+
+  // Головна сторінка. Послуги на ній беруться з pages/services.md, статті: три найновіші
+  title: "Роблю сайти й ботів та пишу, як це працює",
+  description: "Сайти на Next.js, Laravel і WordPress, Telegram- та Discord-боти, SEO. А в блозі прості статті з кодом, який можна скопіювати.",
+  homeContact: "Є задача чи питання? Напишіть у Telegram",
+
+  // Сторінка з усіма статтями
+  blog: {
+    title: "Блог про створення сайтів",
+    description: "Прості статті про WordPress, PHP, SEO та GitHub. З прикладами коду, які можна скопіювати."
+  },
+
   lang: "uk",
   author: "MakarchukDev",
   repo: "MakarchukDev/makarchukdev.github.io",
