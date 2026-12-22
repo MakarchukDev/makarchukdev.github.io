@@ -7,7 +7,7 @@ icon: person
 
 ## З чим працюю
 
-PHP, Laravel, WordPress, Python і MySQL. А ще готую сайти до пошуку.
+Next.js, TypeScript, Tailwind CSS, Bootstrap, PHP, Laravel, WordPress, Python і MySQL. Роблю ботів для Telegram і Discord та готую сайти до пошуку. Докладніше на сторінці [послуг](../pages/services.md).
 
 ## Відкритий код
 

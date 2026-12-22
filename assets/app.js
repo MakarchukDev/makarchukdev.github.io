@@ -117,7 +117,7 @@ if (demo) {
 
 /* ---------- Заголовок сторінки та код у статтях ---------- */
 const title = $("[data-type]");
-const codes = $$(".text .shiki code");
+const codes = $$(".text .shiki code, .offer .shiki code");
 if (motion) {
   if (title) { const t = typist(title); t.type(pace(t, 40, 1600)); }
   const seen = new IntersectionObserver((entries) => {
@@ -240,6 +240,29 @@ if (toc.length) {
     if (top) toc.forEach((a) => a.classList.toggle("on", a === link.get(top.target.id)));
   }, { rootMargin: "-64px 0px -65% 0px" });
   for (const id of link.keys()) spy.observe(document.getElementById(id));
+}
+
+/* ---------- Панель Telegram унизу: з'являється після першого екрана, зникає біля кнопки в кінці ---------- */
+const dock = $("#dock");
+let dockClosed = false;
+try { dockClosed = sessionStorage.dock === "closed"; } catch { /* приватний режим */ }
+if (dock && !dockClosed) {
+  const start = $(".offer .btn"), end = $(".contact");
+  const past = new Map([[start, false], [end, false]]);
+  const watch = new IntersectionObserver((entries) => {
+    // Початок вважаємо пройденим, коли він вище екрана, кінець, щойно з'явився
+    for (const e of entries) past.set(e.target, e.target === end ? e.isIntersecting || e.boundingClientRect.top < 0 : !e.isIntersecting && e.boundingClientRect.top < e.rootBounds.top + 80);
+    const open = past.get(start) && !past.get(end);
+    dock.classList.toggle("open", open);
+    dock.inert = !open;
+  }, { rootMargin: "-64px 0px 0px 0px" });
+  for (const el of past.keys()) watch.observe(el);
+  $("button", dock).onclick = () => {
+    watch.disconnect();
+    dock.classList.remove("open");
+    dock.inert = true;
+    try { sessionStorage.dock = "closed"; } catch { /* приватний режим */ }
+  };
 }
 
 /* ---------- Прокрутка під шапкою ---------- */

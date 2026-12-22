@@ -304,6 +304,64 @@ footer a, #consent { color:var(--dim); }
   .lost-keys button { min-height:2.75rem; }
 }
 
+/* Послуги */
+.offer .btn { margin-top:1.75rem; }
+.offer .window { box-shadow:var(--shadow); }
+.group { display:grid; grid-template-columns:15rem minmax(0,1fr); gap:3.5rem; padding-block:3.5rem; border-bottom:1px solid var(--line); --g:var(--note); }
+.group:nth-child(2) { --g:var(--important); }
+.group:nth-child(3) { --g:var(--tip); }
+.group:nth-child(4) { --g:var(--warning); }
+.group:last-of-type { border:0; padding-bottom:2rem; }
+.group-head { position:sticky; top:5.5rem; align-self:start; }
+.group-head h2 { font-size:1.75rem; letter-spacing:-.015em; }
+.group-head p { margin-top:.75rem; color:var(--dim); }
+.group .text { padding-top:.35rem; }
+.service { display:grid; grid-template-columns:3rem minmax(0,1fr); gap:1.25rem; }
+.service + .service { margin-top:2.25rem; padding-top:2.25rem; border-top:1px solid var(--line); }
+.service-icon { display:grid; place-items:center; width:3rem; height:3rem; color:var(--g); background:color-mix(in srgb, var(--g) 12%, transparent); border-radius:10px; }
+.service-icon svg { width:22px; height:22px; }
+.service-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:.6rem 2.5rem; align-content:start; }
+.service-body > * { grid-column:1; }
+.service-body h3 { font-size:1.3125rem; }
+.service-body > p:not(.stack) { color:var(--dim); }
+.checks { grid-column:2; grid-row:1/span 4; list-style:none; margin:0; padding:.2rem 0 0; }
+.checks li { display:flex; gap:.6rem; }
+.checks li + li { margin-top:.5rem; }
+.checks .octicon { margin-top:.3rem; color:var(--g); }
+.stack { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.3rem; }
+.stack code { padding:.15rem .65rem; font:.8125rem var(--mono); background:var(--subtle); border:1px solid var(--line); border-radius:99px; }
+.service-link { display:inline-flex; align-items:center; gap:.5rem; justify-self:start; margin-top:.3rem; font-weight:600; text-decoration:none; }
+.service-link:hover { text-decoration:underline; }
+/* Кроки, як коміти на гілці */
+.group ol { list-style:none; padding:0; }
+.group ol li { position:relative; margin:0; padding:0 0 1.75rem 2.5rem; }
+.group ol li::before { content:""; position:absolute; left:.2rem; top:.4rem; z-index:1; width:1rem; height:1rem; background:var(--canvas); border:3px solid var(--tip); border-radius:50%; }
+.group ol li:not(:last-child)::after { content:""; position:absolute; left:.6rem; top:1.2rem; bottom:-.5rem; width:3px; background:var(--line); }
+.group ol strong { display:block; font-size:1.125rem; }
+.groups .contact { margin-block:1rem 3rem; }
+.dock { position:fixed; left:50%; bottom:1.25rem; z-index:4; display:flex; align-items:center; gap:.75rem 1.25rem; width:max-content; max-width:calc(100% - 3rem); padding:.6rem .6rem .6rem 1.4rem; background:var(--canvas); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); visibility:hidden; opacity:0; translate:-50% calc(100% + 2rem); transition:translate .3s ease-out, opacity .2s, visibility .3s; }
+.dock.open { visibility:visible; opacity:1; translate:-50% 0; }
+.dock p { font-weight:600; }
+.dock button { display:grid; place-items:center; width:2.75rem; height:2.75rem; color:var(--dim); background:none; border:0; border-radius:8px; }
+.dock button:hover { color:var(--text); background:var(--bar); }
+body:has(.consent) .dock { display:none; }
+@media (max-width:900px) {
+  .group { grid-template-columns:minmax(0,1fr); gap:1.75rem; padding-block:2.5rem; }
+  .group-head { position:static; }
+}
+@media (max-width:640px) {
+  .service { grid-template-columns:minmax(0,1fr); gap:.9rem; }
+  .service-body { grid-template-columns:minmax(0,1fr); }
+  .checks { grid-column:1; grid-row:auto; }
+  .service-link { min-height:2.75rem; margin-top:0; }
+  .offer .btn, .groups .contact .btn { width:100%; justify-content:center; }
+  .dock { left:0; right:0; bottom:0; width:auto; max-width:none; gap:.5rem; padding:.6rem .5rem calc(.6rem + env(safe-area-inset-bottom)) 1rem; border-width:1px 0 0; border-radius:14px 14px 0 0; translate:0 100%; }
+  .dock.open { translate:0 0; }
+  .dock p { display:none; }
+  .dock .btn { flex:1; justify-content:center; }
+}
+@media (prefers-reduced-motion:reduce) { .dock { transition:none; } }
+
 /* Комп'ютер: прокручується вміст під шапкою, а не вся сторінка, тому смуга шапки не торкається.
    Місце під смугу є завжди, і в шапці теж (.top-inner), тож між сторінками нічого не зсувається.
    На телефоні лишається звичайна прокрутка, щоб ховався адресний рядок. */
@@ -316,9 +374,9 @@ footer a, #consent { color:var(--dim); }
   .view { min-height:0; overflow-y:auto; scroll-behavior:smooth; scroll-padding-top:1.5rem; scroll-timeline:--view; }
   .view > * { flex-shrink:0; }
   .progress { animation-timeline:--view; }
-  .toc { top:1.5rem; }
+  .toc, .group-head { top:1.5rem; }
 }
 @media (prefers-reduced-motion:no-preference) { @view-transition { navigation:auto; } }
 @media (prefers-reduced-motion:reduce) { html, .view { scroll-behavior:auto; } }
-@media print { .consent, .top, footer, .toc, .toc-mobile, .copy, .edit, .caret { display:none; } }
+@media print { .consent, .dock, .top, footer, .toc, .toc-mobile, .copy, .edit, .caret { display:none; } }
 li:has(> input[type="checkbox"]), li:has(> p > input[type="checkbox"]) { list-style: none; margin-left: -1.4em; }

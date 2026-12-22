@@ -8,6 +8,7 @@ import { lostGraph } from "../lib/lost.js";
 import { fit, wrap } from "../lib/card.js";
 import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
 import sharp from "sharp";
+import { parseServices } from "../lib/services.js";
 import { createImages } from "../lib/images.js";
 import { kyivDate, siteUrl, slugify, tagBotLinks } from "../lib/util.js";
 
@@ -153,4 +154,20 @@ test("заголовок на картинці вміщається", () => {
     const { size, lines } = fit(title);
     assert.ok(size >= 32 && lines.length * size * 1.3 <= 340, title.slice(0, 20));
   }
+});
+
+test("сторінка послуг складається зі звичайного Markdown", async () => {
+  const folder = join(dir, "services");
+  mkdirSync(folder);
+  writeFileSync(join(folder, "s.md"), "---\ntitle: Довга назва\nmenu: Послуги\nlayout: services\n---\nВступ\n\n## Група\n\nПро групу\n\n### Боти\n\n<!-- icon: server; id: bots -->\n\nОпис\n\n- Раз\n\n`A` `B`\n\n## Кроки\n\n1. Один\n");
+  const [p] = await loadFolder(folder, { base: "/", tags: [] });
+  const { lead, groups } = parseServices(p.html);
+  assert.equal(p.menu, "Послуги");
+  assert.match(lead, /Вступ/);
+  assert.equal(groups.length, 2);
+  const [bots] = groups[0].items;
+  assert.deepEqual([bots.name, bots.id, bots.icon, bots.description], ["Боти", "bots", "server", "Опис"]);
+  assert.match(bots.html, /class="checks"[\s\S]*class="stack"/);
+  assert.doesNotMatch(bots.html, /<!--/);
+  assert.match(groups[1].body, /<ol>/);
 });
