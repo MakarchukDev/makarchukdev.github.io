@@ -32,7 +32,7 @@ export default {
   // Аналітика й реклама. Вставте номер, і сервіс запрацює. Порожнє поле нічого не завантажує.
   // Де взяти кожен номер, написано в GUIDE.md.
   analytics: {
-    gtm: "",             // Google Tag Manager:  GTM-ABC1234
+    gtm: "GTM-P4QSFKPL", // Google Tag Manager:  GTM-ABC1234
     ga4: "",             // Google Analytics 4:  G-ABC123DEF4
     googleAds: "",       // Google Ads:          AW-123456789
     googleAdsLabel: "",  // мітка конверсії Ads: те, що після «/» в AW-123456789/AbC-D_efG
