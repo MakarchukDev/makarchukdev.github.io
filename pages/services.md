@@ -28,7 +28,7 @@ await project.launch();
 
 ### Сайти на Next.js
 
-<!-- icon: browser; id: nextjs -->
+<!-- icon: browser -->
 
 Швидкі сайти й вебзастосунки. Сторінки приходять із сервера вже готовими, тому їх добре читає Google.
 
@@ -40,7 +40,7 @@ await project.launch();
 
 ### Верстка на Tailwind CSS і Bootstrap
 
-<!-- icon: paintbrush; id: frontend -->
+<!-- icon: paintbrush -->
 
 Верстка за макетом або оновлення наявного інтерфейсу.
 
@@ -52,7 +52,7 @@ await project.launch();
 
 ### Сайти на WordPress
 
-<!-- icon: pencil; id: wordpress -->
+<!-- icon: pencil -->
 
 Новий сайт, зміни в наявному або виправлення помилок. Сторінки й тексти можна додавати без розробника.
 
@@ -68,7 +68,7 @@ await project.launch();
 
 ### Бекенд і API
 
-<!-- icon: server; id: backend -->
+<!-- icon: server -->
 
 Серверна частина для сайту, застосунку або бота.
 
@@ -80,7 +80,7 @@ await project.launch();
 
 ### Оплата LiqPay
 
-<!-- icon: credit-card; id: liqpay -->
+<!-- icon: credit-card -->
 
 Повна інтеграція: від форми оплати до підтвердження платежу.
 
@@ -92,7 +92,7 @@ await project.launch();
 
 ### Розробка з AI-агентами
 
-<!-- icon: sparkle; id: ai -->
+<!-- icon: sparkle -->
 
 Розробка фронтенду й бекенду з використанням AI-агентів. Архітектурні рішення та перевірка коду залишаються за розробником.
 
@@ -108,7 +108,7 @@ await project.launch();
 
 ### Telegram-боти
 
-<!-- icon: paper-airplane; id: telegram -->
+<!-- icon: paper-airplane -->
 
 Бот приймає заявки, відповідає на часті питання й надсилає сповіщення.
 
@@ -120,7 +120,7 @@ await project.launch();
 
 ### Discord-боти
 
-<!-- icon: comment-discussion; id: discord -->
+<!-- icon: comment-discussion -->
 
 Для спільноти, гри чи команди.
 
@@ -132,7 +132,7 @@ await project.launch();
 
 ### Скрипти на Python
 
-<!-- icon: terminal; id: python -->
+<!-- icon: terminal -->
 
 Автоматизація щоденних операцій, які зараз виконуються вручну.
 
@@ -148,7 +148,7 @@ await project.launch();
 
 ### SEO-аудит
 
-<!-- icon: search; id: seo-audit -->
+<!-- icon: search -->
 
 Пошук проблем, які заважають сайту, та план виправлень за пріоритетом.
 
@@ -160,7 +160,7 @@ await project.launch();
 
 ### Технічне SEO
 
-<!-- icon: gear; id: seo-tech -->
+<!-- icon: gear -->
 
 Виправлення знайдених проблем безпосередньо в коді сайту.
 
@@ -172,7 +172,7 @@ await project.launch();
 
 ### Структура й тексти
 
-<!-- icon: list-unordered; id: seo-content -->
+<!-- icon: list-unordered -->
 
 Структура сайту, у якій кожна сторінка відповідає на свій запит.
 

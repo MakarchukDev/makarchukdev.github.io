@@ -10,7 +10,7 @@ import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
 import sharp from "sharp";
 import { parseServices } from "../lib/services.js";
 import { createImages } from "../lib/images.js";
-import { kyivDate, siteUrl, slugify, tagBotLinks } from "../lib/util.js";
+import { kyivDate, siteUrl, slugify, markBotLinks } from "../lib/util.js";
 
 sharp.cache(false); // інакше Windows не дає видалити тимчасові файли
 const dir = mkdtempSync(join(tmpdir(), "blog-"));
@@ -100,12 +100,9 @@ test("час читання враховує текст, код і картин�
   assert.equal(readingStats("", [], "").minutes, 1);
 });
 
-test("мітки для Telegram-бота", () => {
-  const link = (url) => `<a href="${url}">x</a>`;
-  assert.match(tagBotLinks(link("https://t.me/MyBot"), "a", "text"), /href="https:\/\/t\.me\/MyBot\?start=a_text" data-bot/);
-  for (const url of ["https://t.me/person", "https://t.me/MyBot?start=own"]) assert.equal(tagBotLinks(link(url), "a", "text"), link(url));
-  const mark = tagBotLinks(link("https://t.me/MyBot"), "very-long-".repeat(9), "footer").match(/start=([\w-]+)"/)[1];
-  assert.ok(`${mark}_${"s".repeat(16)}`.length <= 64);
+test("посилання на Telegram-бота позначені, але без міток", () => {
+  assert.equal(markBotLinks('<a href="https://t.me/MyBot">x</a>'), '<a href="https://t.me/MyBot" data-bot>x</a>');
+  assert.equal(markBotLinks('<a href="https://t.me/person">x</a>'), '<a href="https://t.me/person">x</a>');
 });
 
 test("номери аналітики перевіряються", () => {
@@ -159,14 +156,14 @@ test("заголовок на картинці вміщається", () => {
 test("сторінка послуг складається зі звичайного Markdown", async () => {
   const folder = join(dir, "services");
   mkdirSync(folder);
-  writeFileSync(join(folder, "s.md"), "---\ntitle: Довга назва\nmenu: Послуги\nlayout: services\n---\nВступ\n\n## Група\n\nПро групу\n\n### Боти\n\n<!-- icon: server; id: bots -->\n\nОпис\n\n- Раз\n\n`A` `B`\n\n## Кроки\n\n1. Один\n");
+  writeFileSync(join(folder, "s.md"), "---\ntitle: Довга назва\nmenu: Послуги\nlayout: services\n---\nВступ\n\n## Група\n\nПро групу\n\n### Боти\n\n<!-- icon: server -->\n\nОпис\n\n- Раз\n\n`A` `B`\n\n## Кроки\n\n1. Один\n");
   const [p] = await loadFolder(folder, { base: "/", tags: [] });
   const { lead, groups } = parseServices(p.html);
   assert.equal(p.menu, "Послуги");
   assert.match(lead, /Вступ/);
   assert.equal(groups.length, 2);
   const [bots] = groups[0].items;
-  assert.deepEqual([bots.name, bots.id, bots.icon, bots.description], ["Боти", "bots", "server", "Опис"]);
+  assert.deepEqual([bots.name, bots.icon, bots.description], ["Боти", "server", "Опис"]);
   assert.match(bots.html, /class="checks"[\s\S]*class="stack"/);
   assert.doesNotMatch(bots.html, /<!--/);
   assert.match(groups[1].body, /<ol>/);

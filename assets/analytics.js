@@ -78,15 +78,14 @@ for (const a of botLinks) a.target = "_blank";
 document.addEventListener("click", ({ target }) => {
   if (!started) return;
 
-  // Конверсія: перехід у Telegram-бота. Мітка має вигляд сторінка_місце_джерело
+  // Конверсія: перехід у Telegram-бота
   const bot = target.closest("a[data-bot]");
   if (bot) {
-    const [page, place, source] = (new URL(bot.href).searchParams.get("start") ?? "").split("_");
-    const details = { link_page: page, link_place: place, link_source: source };
-    dataLayer.push({ event: "telegram_click", ...details });
-    if (cfg.ga4) gtag("event", "generate_lead", { send_to: cfg.ga4, method: "telegram", ...details });
+    const page = location.pathname;
+    dataLayer.push({ event: "telegram_click", link_page: page });
+    if (cfg.ga4) gtag("event", "generate_lead", { send_to: cfg.ga4, method: "telegram", link_page: page });
     if (cfg.googleAdsLabel) gtag("event", "conversion", { send_to: `${cfg.googleAds}/${cfg.googleAdsLabel}` });
-    window.fbq?.("track", "Contact", { content_name: page, content_category: place });
+    window.fbq?.("track", "Contact", { content_name: page });
     window.ttq?.track("Contact", { content_name: page });
     window.clarity?.("event", "telegram_click");
   }

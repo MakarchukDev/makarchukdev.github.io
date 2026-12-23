@@ -187,22 +187,6 @@ document.addEventListener("click", (e) => {
   viewer.showModal();
 });
 
-/* ---------- Звідки прийшла людина: додається в мітку бота (сторінка_місце_джерело) ---------- */
-function visitSource() {
-  const clean = (s) => s.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 16);
-  const utm = clean(new URLSearchParams(location.search).get("utm_source") ?? "");
-  let saved, host = "";
-  try { saved = sessionStorage.source; } catch { /* приватний режим */ }
-  if (!utm && saved) return saved;
-  try { host = new URL(document.referrer).hostname; } catch { /* прямий перехід */ }
-  if (host === location.hostname) host = "";
-  const found = utm || clean(host.replace(/^(www|m|l|lm|out|away|com)\./, "").split(".")[0]) || "direct";
-  try { sessionStorage.source = found; } catch { /* приватний режим */ }
-  return found;
-}
-const source = visitSource();
-for (const a of $$("a[data-bot]")) a.href += `_${source}`;
-
 /* ---------- Меню на телефоні ---------- */
 const burger = $("#burger");
 const menu = (open) => { burger.setAttribute("aria-expanded", open); };
