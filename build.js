@@ -23,7 +23,9 @@ const write = (path, text) => { files.set(path, text); result.update(path + text
 
 const posts = await loadFolder("posts", options);
 // Сторінка про приватність потрібна, лише коли ввімкнено якийсь сервіс
-const pages = (await loadFolder("pages", options)).filter((p) => analytics || stats || p.slug !== "privacy");
+const allPages = await loadFolder("pages", options);
+const intro = allPages.find((p) => p.slug === "home"); // текст головної, а не окрема сторінка
+const pages = allPages.filter((p) => p !== intro && (analytics || stats || p.slug !== "privacy"));
 for (const p of pages) {
   // <!-- if stats --> … <!-- end --> лишається, лише коли це ввімкнено
   p.html = p.html.replace(/<!-- if (\w+) -->([\s\S]*?)<!-- end -->/g, (_, name, text) => ({ stats, cookies: analytics })[name] ? text : "")
@@ -55,7 +57,7 @@ for (const p of posts) for (const t of p.tags) tags.set(t, [...(tags.get(t) ?? [
 
 cpSync("assets", OUT, { recursive: true });
 write("style.css", css);
-write("index.html", html.home(posts));
+write("index.html", html.home(posts, intro?.html));
 write("blog/index.html", html.blog(posts, [...tags.keys()]));
 write("404.html", html.notFound());
 for (const p of posts) write(`posts/${p.slug}/index.html`, html.post(p, posts));
@@ -63,7 +65,8 @@ for (const p of pages) write(`${p.slug}/index.html`, html.page(p));
 for (const [name, list] of tags) write(`tags/${slugify(name)}/index.html`, html.tag(name, list));
 write("feed.xml", html.feed(posts));
 write("sitemap.xml", html.sitemap([
-  ...["", "blog/"].map((path) => [path, posts[0] && new Date(Math.max(...posts.map((p) => p.updated)))]),
+  ["", new Date(Math.max(...[...posts, ...(intro ? [intro] : [])].map((p) => p.updated)))],
+  ["blog/", posts[0] && new Date(Math.max(...posts.map((p) => p.updated)))],
   ...posts.map((p) => [`posts/${p.slug}/`, p.updated]),
   ...pages.map((p) => [`${p.slug}/`, p.updated]),
   ...[...tags].filter(([, list]) => list.length > 1).map(([name, list]) => [`tags/${slugify(name)}/`, list[0].updated])
