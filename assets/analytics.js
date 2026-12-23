@@ -140,13 +140,12 @@ async function needsConsent() {
 }
 
 if (!cfg.consent || read() === "yes") start();
-else if (read() !== "no") {
+if (cfg.consent) {
   needsConsent().then((needed) => {
-    // Поки дізнавалися країну, людина могла вибрати сама
-    if (read() || document.querySelector(".consent")) return;
+    // Кнопка «Cookie» внизу потрібна лише там, де питаємо згоду
+    const again = document.querySelector("#consent");
+    if (needed && again) { again.onclick = ask; again.hidden = false; }
+    if (read()) return;
     needed ? ask() : start();
   });
 }
-
-const again = document.querySelector("#consent");
-if (again) again.onclick = ask;
