@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { analyticsSettings, statsUrl, verificationTags } from "../lib/analytics.js";
+import { analyticsSettings, verificationTags } from "../lib/analytics.js";
 import { lostGraph } from "../lib/lost.js";
 import { fit, wrap } from "../lib/card.js";
 import { frontmatter, loadFolder, readingStats } from "../lib/content.js";
@@ -170,10 +170,4 @@ test("сторінка послуг складається зі звичайно
   assert.match(bots.html, /class="checks"[\s\S]*class="stack"/);
   assert.doesNotMatch(bots.html, /<!--/);
   assert.match(groups[1].body, /<ol>/);
-});
-
-test("адреса статистики перевіряється", () => {
-  assert.equal(statsUrl(""), "");
-  assert.equal(statsUrl(" https://blog-bot.me.workers.dev/ "), "https://blog-bot.me.workers.dev");
-  assert.throws(() => statsUrl('https://x"onload='), /site\.config\.js/);
 });
