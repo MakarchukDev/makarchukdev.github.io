@@ -124,8 +124,29 @@ function ask() {
   document.body.append(box);
 }
 
+/** Країну називає Cloudflare за IP-адресою. Якщо дізнатися не вдалося, питаємо згоду про всяк випадок */
+async function needsConsent() {
+  if (cfg.consent === true) return true;
+  let country;
+  try {
+    country = sessionStorage.country;
+    if (!country) {
+      const res = await fetch("https://www.cloudflare.com/cdn-cgi/trace", { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(4000) });
+      country = (await res.text()).match(/^loc=([A-Z]{2})$/m)?.[1];
+      if (country) sessionStorage.country = country;
+    }
+  } catch { /* немає зв'язку або сховища */ }
+  return !country || country === "XX" || cfg.consent.includes(country);
+}
+
 if (!cfg.consent || read() === "yes") start();
-else if (read() !== "no") ask();
+else if (read() !== "no") {
+  needsConsent().then((needed) => {
+    // Поки дізнавалися країну, людина могла вибрати сама
+    if (read() || document.querySelector(".consent")) return;
+    needed ? ask() : start();
+  });
+}
 
 const again = document.querySelector("#consent");
 if (again) again.onclick = ask;

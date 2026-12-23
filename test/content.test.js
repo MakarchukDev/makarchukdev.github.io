@@ -108,6 +108,10 @@ test("посилання на Telegram-бота позначені, але бе�
 test("номери аналітики перевіряються", () => {
   assert.equal(analyticsSettings({ gtm: "", ga4: " ", consent: true }), null);
   assert.deepEqual(analyticsSettings({ ga4: " G-ABC123 ", consent: false }), { client: { ga4: "G-ABC123", consent: false }, services: ["Google Analytics"] });
+  assert.deepEqual(analyticsSettings({ ga4: "G-A", consent: ["DE", "GB"] }).client.consent, ["DE", "GB"]);
+  assert.equal(analyticsSettings({ ga4: "G-A" }).client.consent, true);
+  assert.equal(analyticsSettings({ ga4: "G-A", consent: [] }).client.consent, false);
+  for (const code of ["UK", "de", "Germany"]) assert.throws(() => analyticsSettings({ ga4: "G-A", consent: [code] }), /код країни/);
   for (const bad of [{ ga4: "UA-1" }, { gtm: "</script>" }, { metaPixel: "pixel" }, { googleAds: "AW-1/label" }, { googleAdsLabel: "abc" }]) {
     assert.throws(() => analyticsSettings(bad), /site\.config\.js/);
   }
