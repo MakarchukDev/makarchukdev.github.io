@@ -31,7 +31,7 @@ export default {
 
   // Власна статистика через Telegram-бота: перегляди, кліки, джерела. Без cookie.
   // Адресу покаже npm run setup у папці бота: "https://blog-bot.….workers.dev". Порожньо = вимкнено
-  stats: "",
+  stats: "https://blog-bot.makarchukdev.workers.dev",
 
   // Аналітика й реклама. Вставте номер, і сервіс запрацює. Порожнє поле нічого не завантажує.
   // Де взяти кожен номер, написано в GUIDE.md.
